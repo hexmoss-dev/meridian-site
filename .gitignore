@@ -1,0 +1,4 @@
+dist/
+_meridian/
+__pycache__/
+*.pyc

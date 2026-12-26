@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 - Meridian</title>
+  <link rel="icon" href="/assets/icons/meridian.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff" as="font" type="font/woff" crossorigin>
+  <style>
+    @font-face {
+      font-family: "Manrope";
+      src: url("/assets/fonts/manrope-latin.woff") format("woff");
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: optional;
+      unicode-range: U+0000-017F, U+2000-206F, U+2190-2193, U+2212, U+2713;
+    }
+    @font-face {
+      font-family: "Manrope";
+      src: url("/assets/fonts/manrope-cyrillic.woff") format("woff");
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: optional;
+      unicode-range: U+0400-04FF, U+00AB, U+00BB, U+2013-2014, U+2026, U+2116;
+    }
+  </style>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/i18n.js"></script>
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <aside class="sidebar" aria-label="Sidebar">
+    <div class="sidebar-head">
+      <a class="brand" href="/">
+        <img src="/assets/icons/meridian.svg" width="22" height="22" alt="">
+        <span>Meridian</span>
+      </a>
+      <nav class="nav-group" aria-label="Meridian sections">
+        <a class="nav-row" href="/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 8 2.75 13.5 7.5"/><path d="M4.25 6.5v6.25h7.5V6.5"/></svg>
+          <span data-i18n="nav.overview">Overview</span>
+        </a>
+        <a class="nav-row" href="/gallery/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.25" y="3" width="11.5" height="10" rx="2"/><circle cx="6" cy="6.25" r="1"/><path d="m3 11.5 3.25-3 2.5 2.25 1.75-1.5 2.5 2.25"/></svg>
+          <span data-i18n="nav.gallery">Gallery</span>
+        </a>
+        <a class="nav-row" href="/settings/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.25"/><path d="M8 2.25v1.5M8 12.25v1.5M2.25 8h1.5M12.25 8h1.5M3.9 3.9l1.1 1.1M11 11l1.1 1.1M12.1 3.9 11 5M5 11l-1.1 1.1"/></svg>
+          <span data-i18n="nav.settings">Settings</span>
+        </a>
+        <a class="nav-row" href="/architecture/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.25 2.5 5.25 8 8.25l5.5-3z"/><path d="M2.5 8 8 11l5.5-3"/><path d="M2.5 10.75 8 13.75l5.5-3"/></svg>
+          <span data-i18n="nav.architecture">Architecture</span>
+        </a>
+        <a class="nav-row" href="/docs/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3.25h4.25a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 0-1.5-1.5H3z"/><path d="M13 3.25H8.75a1.5 1.5 0 0 0-1.5 1.5v8.5a1.5 1.5 0 0 1 1.5-1.5H13z"/></svg>
+          <span data-i18n="nav.docs">Documentation</span>
+        </a>
+        <a class="nav-row" href="/hig/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.25" y="2.5" width="11.5" height="11" rx="2"/><path d="M6.25 2.5v11"/><path d="M8.5 6h3"/><path d="M8.5 9h3"/></svg>
+          <span data-i18n="nav.hig">Interface Guidelines</span>
+        </a>
+        <a class="nav-row" href="/toolkit-book/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 4.5-3 3.5 3 3.5"/><path d="m10.5 4.5 3 3.5-3 3.5"/><path d="m8.75 3.5-1.5 9"/></svg>
+          <span data-i18n="nav.toolkit">Toolkit Book</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="scrim" data-sidebar-scrim></div>
+
+  <div class="workspace">
+    <header class="toolbar">
+      <div class="pill">
+        <button class="pill-btn" type="button" data-sidebar-toggle aria-label="Toggle sidebar" title="Toggle sidebar">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="10.5" rx="2"/><path d="M6 2.75v10.5"/></svg>
+        </button>
+      </div>
+      <div class="pill pill-title">404</div>
+      <div class="pill">
+        <select class="pill-select" data-lang-select aria-label="Language">
+          <option value="en">EN</option>
+          <option value="uk">UK</option>
+          <option value="ru">RU</option>
+          <option value="de">DE</option>
+          <option value="es">ES</option>
+          <option value="fr">FR</option>
+          <option value="pl">PL</option>
+        </select>
+        <button class="pill-btn" type="button" data-theme-toggle hidden>
+          <span data-theme-label>Auto</span>
+        </button>
+        <a class="pill-btn" href="https://github.com/hexmoss-dev/meridian" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2a6.8 6.8 0 0 0-2.15 13.25c.34.06.46-.15.46-.33v-1.15c-1.88.41-2.28-.9-2.28-.9-.31-.78-.75-.99-.75-.99-.62-.42.05-.41.05-.41.68.05 1.04.7 1.04.7.61 1.04 1.59.74 1.98.57.06-.44.24-.74.43-.91-1.5-.17-3.08-.75-3.08-3.34 0-.74.26-1.34.7-1.82-.07-.17-.3-.86.07-1.79 0 0 .57-.18 1.87.7a6.5 6.5 0 0 1 3.4 0c1.3-.88 1.87-.7 1.87-.7.37.93.14 1.62.07 1.79.44.48.7 1.08.7 1.82 0 2.6-1.58 3.17-3.09 3.33.24.21.46.63.46 1.27v1.88c0 .18.12.4.47.33A6.8 6.8 0 0 0 8 1.2Z"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="not-found">
+        <div class="not-found-code">404</div>
+        <h1 data-i18n="err.title">Page not found</h1>
+        <p class="lead" data-i18n="err.lead">
+          That address does not match any page on the Meridian site.
+        </p>
+        <div class="actions">
+          <a class="button button-primary" href="/" data-i18n="nav.overview">Overview</a>
+          <a class="button" href="/docs/" data-i18n="nav.docs">Documentation</a>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

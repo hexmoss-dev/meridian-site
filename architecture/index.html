@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture - Meridian</title>
+  <meta name="description" content="How Meridian works: session processes, Vulkan rendering, toolkit and settings flow, sandboxing, resource priority, and crate layers.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Meridian">
+  <meta property="og:title" content="Architecture - Meridian">
+  <meta property="og:description" content="How Meridian works: session processes, Vulkan rendering, toolkit and settings flow, sandboxing, resource priority, and crate layers.">
+  <meta property="og:url" content="https://meridian.hexmoss.org/architecture/">
+  <meta property="og:image" content="https://meridian.hexmoss.org/assets/og-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://meridian.hexmoss.org/architecture/">
+  <link rel="icon" href="/assets/icons/meridian.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff" as="font" type="font/woff" crossorigin>
+  <style>
+    @font-face {
+      font-family: "Manrope";
+      src: url("/assets/fonts/manrope-latin.woff") format("woff");
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: optional;
+      unicode-range: U+0000-017F, U+2000-206F, U+2190-2193, U+2212, U+2713;
+    }
+    @font-face {
+      font-family: "Manrope";
+      src: url("/assets/fonts/manrope-cyrillic.woff") format("woff");
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: optional;
+      unicode-range: U+0400-04FF, U+00AB, U+00BB, U+2013-2014, U+2026, U+2116;
+    }
+  </style>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/i18n.js"></script>
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <aside class="sidebar" aria-label="Sidebar">
+    <div class="sidebar-head">
+      <a class="brand" href="/">
+        <img src="/assets/icons/meridian.svg" width="22" height="22" alt="">
+        <span>Meridian</span>
+      </a>
+      <nav class="nav-group" aria-label="Meridian sections">
+        <a class="nav-row" href="/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 8 2.75 13.5 7.5"/><path d="M4.25 6.5v6.25h7.5V6.5"/></svg>
+          <span data-i18n="nav.overview">Overview</span>
+        </a>
+        <a class="nav-row" href="/gallery/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.25" y="3" width="11.5" height="10" rx="2"/><circle cx="6" cy="6.25" r="1"/><path d="m3 11.5 3.25-3 2.5 2.25 1.75-1.5 2.5 2.25"/></svg>
+          <span data-i18n="nav.gallery">Gallery</span>
+        </a>
+        <a class="nav-row" href="/settings/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.25"/><path d="M8 2.25v1.5M8 12.25v1.5M2.25 8h1.5M12.25 8h1.5M3.9 3.9l1.1 1.1M11 11l1.1 1.1M12.1 3.9 11 5M5 11l-1.1 1.1"/></svg>
+          <span data-i18n="nav.settings">Settings</span>
+        </a>
+        <a class="nav-row is-current" href="/architecture/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.25 2.5 5.25 8 8.25l5.5-3z"/><path d="M2.5 8 8 11l5.5-3"/><path d="M2.5 10.75 8 13.75l5.5-3"/></svg>
+          <span data-i18n="nav.architecture">Architecture</span>
+        </a>
+        <a class="nav-row" href="/docs/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3.25h4.25a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 0-1.5-1.5H3z"/><path d="M13 3.25H8.75a1.5 1.5 0 0 0-1.5 1.5v8.5a1.5 1.5 0 0 1 1.5-1.5H13z"/></svg>
+          <span data-i18n="nav.docs">Documentation</span>
+        </a>
+        <a class="nav-row" href="/hig/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.25" y="2.5" width="11.5" height="11" rx="2"/><path d="M6.25 2.5v11"/><path d="M8.5 6h3"/><path d="M8.5 9h3"/></svg>
+          <span data-i18n="nav.hig">Interface Guidelines</span>
+        </a>
+        <a class="nav-row" href="/toolkit-book/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 4.5-3 3.5 3 3.5"/><path d="m10.5 4.5 3 3.5-3 3.5"/><path d="m8.75 3.5-1.5 9"/></svg>
+          <span data-i18n="nav.toolkit">Toolkit Book</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-scroll">
+      <div class="sidebar-label" data-i18n="side.on_page">On this page</div>
+      <nav class="nav-group" aria-label="On this page">
+        <a class="nav-row sidebar-row-sub" href="#session" data-i18n="arch.sec.session">Session layout</a>
+        <a class="nav-row sidebar-row-sub" href="#startup" data-i18n="arch.sec.startup">Startup sequence</a>
+        <a class="nav-row sidebar-row-sub" href="#rendering" data-i18n="arch.sec.rendering">Rendering and pacing</a>
+        <a class="nav-row sidebar-row-sub" href="#toolkit" data-i18n="arch.sec.toolkit">Toolkit and settings</a>
+        <a class="nav-row sidebar-row-sub" href="#security" data-i18n="arch.sec.security">Security and sandboxing</a>
+        <a class="nav-row sidebar-row-sub" href="#resources" data-i18n="arch.sec.resources">Resources and streaming</a>
+        <a class="nav-row sidebar-row-sub" href="#crates" data-i18n="arch.sec.crates">Crate layers</a>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="scrim" data-sidebar-scrim></div>
+
+  <div class="workspace">
+    <header class="toolbar">
+      <div class="pill">
+        <button class="pill-btn" type="button" data-sidebar-toggle aria-label="Toggle sidebar" title="Toggle sidebar">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="10.5" rx="2"/><path d="M6 2.75v10.5"/></svg>
+        </button>
+      </div>
+      <div class="pill pill-title" data-i18n="nav.architecture">Architecture</div>
+      <div class="pill">
+        <select class="pill-select" data-lang-select aria-label="Language">
+          <option value="en">EN</option>
+          <option value="uk">UK</option>
+          <option value="ru">RU</option>
+          <option value="de">DE</option>
+          <option value="es">ES</option>
+          <option value="fr">FR</option>
+          <option value="pl">PL</option>
+        </select>
+        <button class="pill-btn" type="button" data-theme-toggle hidden>
+          <span data-theme-label>Auto</span>
+        </button>
+        <a class="pill-btn" href="https://github.com/hexmoss-dev/meridian" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2a6.8 6.8 0 0 0-2.15 13.25c.34.06.46-.15.46-.33v-1.15c-1.88.41-2.28-.9-2.28-.9-.31-.78-.75-.99-.75-.99-.62-.42.05-.41.05-.41.68.05 1.04.7 1.04.7.61 1.04 1.59.74 1.98.57.06-.44.24-.74.43-.91-1.5-.17-3.08-.75-3.08-3.34 0-.74.26-1.34.7-1.82-.07-.17-.3-.86.07-1.79 0 0 .57-.18 1.87.7a6.5 6.5 0 0 1 3.4 0c1.3-.88 1.87-.7 1.87-.7.37.93.14 1.62.07 1.79.44.48.7 1.08.7 1.82 0 2.6-1.58 3.17-3.09 3.33.24.21.46.63.46 1.27v1.88c0 .18.12.4.47.33A6.8 6.8 0 0 0 8 1.2Z"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <main class="page">
+      <section>
+        <h1 data-i18n="nav.architecture">Architecture</h1>
+        <p class="lead" data-i18n="arch.lead">
+          Meridian splits the desktop into separate processes managed by systemd
+          user units, built on one Vulkan renderer, one widget toolkit, and
+          plain TOML settings files.
+        </p>
+      </section>
+
+      <section class="section" id="session" aria-labelledby="session-heading">
+        <h2 id="session-heading" data-i18n="arch.sec.session">Session layout</h2>
+        <div class="arch-diagram" role="img" aria-label="Diagram of Meridian session processes">
+          <svg viewBox="0 0 920 392" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+            <rect x="8" y="8" width="276" height="122" rx="10" fill="var(--ground)" stroke="var(--line)"/>
+            <text x="24" y="31" font-size="11.5" font-weight="700" fill="var(--dim)" data-i18n="arch.svg.apps">APPS (app.slice scopes)</text>
+            <rect x="22" y="44" width="118" height="34" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="81" y="65" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)" data-i18n="arch.svg.wl">Wayland apps</text>
+            <rect x="150" y="44" width="120" height="34" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="210" y="65" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)" data-i18n="arch.svg.sb">Sandboxed apps</text>
+            <rect x="22" y="86" width="118" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="81" y="106" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--dim)">X11 / Xwayland</text>
+            <rect x="150" y="86" width="120" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="210" y="106" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--dim)">meridian-settings</text>
+
+            <rect x="304" y="8" width="608" height="122" rx="10" fill="var(--ground)" stroke="var(--line)"/>
+            <text x="320" y="31" font-size="11.5" font-weight="700" fill="var(--dim)" data-i18n="arch.svg.units">USER SESSION UNITS (meridian-session.target)</text>
+
+            <rect x="320" y="44" width="128" height="34" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="384" y="65" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-shell</text>
+            <rect x="458" y="44" width="122" height="34" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="519" y="65" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-lock</text>
+            <rect x="590" y="44" width="154" height="34" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="667" y="65" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-polkit-agent</text>
+            <rect x="754" y="44" width="142" height="34" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="825" y="65" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-keyboard</text>
+
+            <rect x="320" y="86" width="128" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="384" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-keyring</text>
+            <rect x="458" y="86" width="122" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="519" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-portal</text>
+            <rect x="590" y="86" width="154" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="667" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-daemon</text>
+            <rect x="754" y="86" width="142" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="825" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-stream</text>
+
+            <line x1="146" y1="130" x2="146" y2="162" stroke="var(--accent-text)" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <line x1="460" y1="130" x2="460" y2="162" stroke="var(--accent-text)" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <line x1="756" y1="130" x2="756" y2="162" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <text x="156" y="150" font-size="11" fill="var(--dim)">Wayland / portals</text>
+            <text x="470" y="150" font-size="11" fill="var(--dim)">layer-shell + meridian-protocols + MERIDIAN_SOCKET</text>
+            <text x="766" y="150" font-size="11" fill="var(--dim)">D-Bus / TOML</text>
+
+            <rect x="8" y="162" width="604" height="106" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"/>
+            <text x="24" y="186" font-size="13" font-weight="700" fill="var(--accent-text)">meridian-compositor (SCHED_RR 2)</text>
+            <text x="24" y="205" font-size="11.5" fill="var(--ink)" data-i18n="arch.svg.comp">Wayland server, windows and workspaces, input, capture, and security checks</text>
+
+            <rect x="24" y="218" width="180" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="114" y="240" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)" data-i18n="arch.svg.vk">Vulkan 1.3 renderer</text>
+            <rect x="216" y="218" width="184" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="308" y="240" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)" data-i18n="arch.svg.kms">Per-display KMS threads</text>
+            <rect x="412" y="218" width="184" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="504" y="240" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)" data-i18n="arch.svg.spawn">Spawner + lazy Xwayland</text>
+
+            <rect x="628" y="162" width="284" height="106" rx="10" fill="var(--ground)" stroke="var(--line)"/>
+            <text x="644" y="186" font-size="12.5" font-weight="700" fill="var(--ink)" data-i18n="arch.svg.state">Shared state and buses</text>
+            <text x="644" y="208" font-size="11.5" fill="var(--dim)">~/.config/meridian/*.toml</text>
+            <text x="644" y="227" font-size="11.5" fill="var(--dim)">D-Bus (secrets, portals, audio)</text>
+            <text x="644" y="246" font-size="11.5" fill="var(--dim)">MERIDIAN_SOCKET (JSON CLI)</text>
+
+            <line x1="210" y1="268" x2="210" y2="296" stroke="var(--line)" stroke-width="1.5"/>
+            <line x1="600" y1="268" x2="600" y2="296" stroke="var(--line)" stroke-width="1.5"/>
+
+            <rect x="8" y="296" width="440" height="88" rx="10" fill="var(--ground)" stroke="var(--line)"/>
+            <text x="24" y="319" font-size="11.5" font-weight="700" fill="var(--dim)" data-i18n="arch.svg.hw">KERNEL &amp; HARDWARE</text>
+            <rect x="24" y="332" width="128" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="88" y="354" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">DRM / KMS / VRR</text>
+            <rect x="162" y="332" width="132" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="228" y="354" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">libinput / logind</text>
+            <rect x="304" y="332" width="128" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="368" y="354" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">PipeWire / Vulkan</text>
+
+            <rect x="464" y="296" width="448" height="88" rx="10" fill="var(--ground)" stroke="var(--line)"/>
+            <text x="480" y="319" font-size="11.5" font-weight="700" fill="var(--dim)" data-i18n="arch.svg.sys">SYSTEM SERVICES (root / socket-activated)</text>
+            <rect x="480" y="332" width="64" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="512" y="354" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">mdm</text>
+            <rect x="554" y="332" width="110" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="609" y="354" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-dmem</text>
+            <rect x="674" y="332" width="102" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="725" y="354" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-ddc</text>
+            <rect x="786" y="332" width="112" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="842" y="354" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-uinput</text>
+          </svg>
+        </div>
+
+        <p class="section-footnote" data-i18n-html="arch.session.note">
+          Each user unit notifies systemd when ready, runs under a 30-second
+          watchdog, and restarts automatically after a crash without taking down
+          the compositor or open apps. <code>meridian-keyring</code> disables
+          the watchdog (<code>WatchdogSec=0</code>) so a disk or memory stall
+          does not lock open secrets mid-session.
+        </p>
+      </section>
+
+      <section class="section" id="startup" aria-labelledby="startup-heading">
+        <h2 id="startup-heading" data-i18n="arch.sec.startup">Startup sequence</h2>
+        <ol class="arch-steps">
+          <li>
+            <div>
+              <div class="row-title" data-i18n="arch.boot.1.t">Greeter compositor</div>
+              <div class="row-subtitle" data-i18n-html="arch.boot.1.d">
+                <code>mdm</code> runs as a system service and launches
+                <code>meridian --greeter</code> with no shortcuts and no X11,
+                showing <code>meridian-greeter</code> on every connected display.
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <div class="row-title" data-i18n="arch.boot.2.t">PAM authentication and keyring handoff</div>
+              <div class="row-subtitle" data-i18n-html="arch.boot.2.d">
+                Signing in authenticates through PAM (<code>meridian-login</code>),
+                opens a logind session, and holds the login password in
+                <code>meridian-keyring-pam</code> to unlock the login keyring once
+                the session starts.
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <div class="row-title" data-i18n="arch.boot.3.t">Unprivileged spawner and compositor exec</div>
+              <div class="row-subtitle" data-i18n-html="arch.boot.3.d">
+                <code>meridian --session</code> starts an unprivileged spawner
+                process with the full user environment before executing
+                <code>libexec/meridian-compositor</code>, so launched apps never
+                inherit realtime scheduling limits or restricted compositor state.
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <div class="row-title" data-i18n="arch.boot.4.t">Session target and curtain lift</div>
+              <div class="row-subtitle" data-i18n-html="arch.boot.4.d">
+                The compositor exports <code>XDG_CURRENT_DESKTOP=meridian</code>,
+                <code>WAYLAND_DISPLAY</code>, <code>MERIDIAN_SOCKET</code>, and
+                <code>SSH_AUTH_SOCK</code> to D-Bus and systemd, starts
+                <code>meridian-session.target</code>, and fades the displays in
+                from black once the shell is ready.
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <div class="row-title" data-i18n="arch.boot.5.t">Scoped apps and autostart</div>
+              <div class="row-subtitle" data-i18n-html="arch.boot.5.d">
+                Autostart entries and apps launched from the dock, search, or
+                <code>meridian spawn</code> run in individual
+                <code>app.slice</code> systemd scopes so CPU priority, VRAM
+                protection, and teardown apply per app.
+              </div>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section" id="rendering" aria-labelledby="rendering-heading">
+        <h2 id="rendering-heading" data-i18n="arch.sec.rendering">Rendering and pacing</h2>
+        <div class="feature-grid">
+          <div class="feature-cell">
+            <div class="row-title" data-i18n="arch.rend.1.t">One Vulkan 1.3 pipeline</div>
+            <div class="row-subtitle" data-i18n-html="arch.rend.1.d">
+              <code>meridian-vulkan</code> and <code>meridian-renderer</code>
+              draw the compositor scene, shell and App Glass backdrop blur
+              (docked sidebars, floating pills, document tabs, scrolled
+              headers, optical lenses, Overview, and Magic Lamp), shadows,
+              smooth GPU corner morphing, text, and SVG icons on Vulkan 1.3
+              GPUs with dmabuf modifiers (AMD GCN+, Intel Gen 9+, NVIDIA
+              Maxwell+, Turnip/PanVK). Systems without Vulkan 1.3 fall back to
+              CPU rendering on Mesa lavapipe, intended for VMs and headless
+              testing, not daily use.
+            </div>
+          </div>
+          <div class="feature-cell">
+            <div class="row-title" data-i18n="arch.rend.2.t">Demand-driven redraws</div>
+            <div class="row-subtitle" data-i18n="arch.rend.2.d">
+              The compositor stays asleep until a window commits a frame, input
+              arrives, an animation ticks, or a capture runs. Windows that are
+              minimized, covered, or on another workspace throttle to roughly
+              once a second so they neither waste power nor stall.
+            </div>
+          </div>
+          <div class="feature-cell">
+            <div class="row-title" data-i18n="arch.rend.3.t">Direct scanout, VRR, and tearing</div>
+            <div class="row-subtitle" data-i18n="arch.rend.3.d">
+              A fullscreen window with nothing drawn over it scans out straight
+              to the display plane without compositing. Fullscreen VRR follows
+              only the active foreground window and returns to a fixed refresh
+              rate after one second of idle; tearing is honored when requested.
+            </div>
+          </div>
+          <div class="feature-cell">
+            <div class="row-title" data-i18n="arch.rend.4.t">Realtime commit threads</div>
+            <div class="row-subtitle" data-i18n-html="arch.rend.4.d">
+              <code>meridian-compositor</code> and its per-display KMS commit
+              threads run at <code>SCHED_RR 2</code> (via rtkit first,
+              <code>CAP_SYS_NICE</code> fallback). Shader compilation, icon
+              rasterization, and wallpaper decoding run off the main loop at
+              nice <code>+10</code>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="toolkit" aria-labelledby="toolkit-heading">
+        <h2 id="toolkit-heading" data-i18n="arch.sec.toolkit">Toolkit and settings</h2>
+        <div class="card-list">
+          <div class="row">
+            <div class="row-title" data-i18n="arch.tk.1.t">Shared UI stack</div>
+            <div class="row-subtitle" data-i18n-html="arch.tk.1.d">
+              <code>meridian-toolkit</code> renders <code>meridian-shell</code>,
+              <code>meridian-settings</code>, <code>meridian-greeter</code>,
+              <code>meridian-lock</code>, <code>meridian-polkit-agent</code>,
+              <code>meridian-keyboard</code>, and third-party apps on the same
+              Vulkan renderer, App Glass tokens, spring curves
+              (<code>meridian-motion</code>), Oklab surface toning
+              (<code>meridian-accent</code>), and Fluent catalogs
+              (<code>meridian-i18n</code>).
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-title" data-i18n="arch.tk.2.t">Shell protocols and applets</div>
+            <div class="row-subtitle" data-i18n-html="arch.tk.2.d">
+              Panel, dock, Control Center, notifications, and pickers attach as
+              Wayland layer-shell surfaces paired with Meridian's custom
+              protocols in <code>meridian-protocols</code>. External panel and
+              dock applets talk to <code>meridian-shell</code> over newline-delimited
+              JSON, and scripts drive the compositor through
+              <code>MERIDIAN_SOCKET</code>.
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-title" data-i18n="arch.tk.3.t">Live-reloaded TOML configuration</div>
+            <div class="row-subtitle" data-i18n-html="arch.tk.3.d">
+              Every session preference lives in a typed TOML group under
+              <code>~/.config/meridian/</code> (<code>meridian-config</code>).
+              Writes go through <code>Writer</code> on a background thread using
+              atomic temporary files and rename, and every running component
+              watches the folder and applies edits immediately.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="security" aria-labelledby="security-heading">
+        <h2 id="security-heading" data-i18n="arch.sec.security">Security and sandboxing</h2>
+        <div class="arch-table-wrap">
+          <table class="arch-table">
+            <thead>
+              <tr>
+                <th data-i18n="arch.sec.col1">Boundary</th>
+                <th data-i18n="arch.sec.col2">Mechanism</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="arch.sec.r1.t">Wayland globals</td>
+                <td data-i18n-html="arch.sec.r1.d">
+                  Every global explicitly declares visibility in
+                  <code>Binds::can_view</code>. Privileged interfaces (screen
+                  capture, session lock, input methods, display power, gamma,
+                  clipboard control) require <code>security::unsandboxed(client)</code>
+                  via <code>wp_security_context_v1</code> (Flatpak 1.16+).
+                </td>
+              </tr>
+              <tr>
+                <td data-i18n="arch.sec.r2.t">Portals</td>
+                <td data-i18n-html="arch.sec.r2.d">
+                  <code>xdg-desktop-portal-meridian</code> handles Screenshot,
+                  ScreenCast, RemoteDesktop, InputCapture, GlobalShortcuts,
+                  Inhibit, Clipboard, Secret, Settings, Access, and Wallpaper
+                  with user prompts and panel indicators.
+                </td>
+              </tr>
+              <tr>
+                <td data-i18n="arch.sec.r3.t">Capture blackout</td>
+                <td data-i18n="arch.sec.r3.d">
+                  Polkit and keyring password prompts, the lock screen, and
+                  windows tagged hidden from captures display normally on
+                  monitors and render solid black in screenshots, recordings,
+                  and screen shares.
+                </td>
+              </tr>
+              <tr>
+                <td data-i18n="arch.sec.r4.t">Keyring and SSH</td>
+                <td data-i18n-html="arch.sec.r4.d">
+                  <code>meridian-keyring</code> wraps a random 256-bit master
+                  key with Argon2id, seals vaults with XChaCha20-Poly1305,
+                  locks secret memory against swap and ptrace, scopes sandboxed
+                  Secret Service callers to their own app ID, and fronts a
+                  private <code>ssh-agent</code>.
+                </td>
+              </tr>
+              <tr>
+                <td data-i18n="arch.sec.r5.t">Managed Xwayland</td>
+                <td data-i18n-html="arch.sec.r5.d">
+                  Starts on the first X11 connection and exits 10 seconds after
+                  the last X11 client closes. Uses a per-session
+                  <code>Xauthority</code> cookie readable only by the user and
+                  restricts Wayland clipboard reads to the focused X11 window.
+                </td>
+              </tr>
+              <tr>
+                <td data-i18n="arch.sec.r6.t">Memory safety</td>
+                <td data-i18n-html="arch.sec.r6.d">
+                  <code>unsafe_code</code> is denied across the workspace; the
+                  narrow modules that require it (PAM, VT and DDC/CI ioctls,
+                  GPU/PipeWire buffers, realtime scheduling) opt in locally with
+                  <code>#[expect(unsafe_code)]</code> and safety proofs.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="resources" aria-labelledby="resources-heading">
+        <h2 id="resources-heading" data-i18n="arch.sec.resources">Resources and streaming</h2>
+        <div class="feature-grid">
+          <div class="feature-cell">
+            <div class="row-title" data-i18n="arch.res.1.t">Focused-app CPU and VRAM priority</div>
+            <div class="row-subtitle" data-i18n-html="arch.res.1.d">
+              Runtime systemd weights place <code>session.slice</code> (500)
+              above <code>app.slice</code> (100) and
+              <code>background.slice</code> (25). Outside power saver,
+              <code>meridian-dmem</code> raises cgroup CPU utilization clamps
+              to a 50% floor for interactive UI and the focused app, and
+              protects session and foreground VRAM through the kernel
+              <code>dmem</code> controller.
+            </div>
+          </div>
+          <div class="feature-cell">
+            <div class="row-title" data-i18n="arch.res.2.t">Low-latency session streaming</div>
+            <div class="row-subtitle" data-i18n-html="arch.res.2.d">
+              <code>meridian-stream</code> mirrors a session onto a paired
+              Meridian device over Noise-encrypted UDP (<code>47990</code>
+              stream, <code>47991</code> pairing). It encodes with Vulkan Video
+              H.265 or H.264 (V4L2 and openh264 fallbacks), blanks local
+              monitors, syncs volume and brightness, and creates virtual
+              gamepads through the socket-activated <code>meridian-uinput</code>
+              helper.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="crates" aria-labelledby="crates-heading">
+        <h2 id="crates-heading" data-i18n="arch.sec.crates">Crate layers</h2>
+        <div class="card-list">
+          <div class="row">
+            <div class="row-title" data-i18n="arch.cr.1.t">Reusable libraries (MIT OR Apache-2.0, protocols MIT)</div>
+            <div class="row-subtitle" data-i18n="arch.cr.1.d">
+              Published to crates.io without GPL dependencies so third-party
+              Rust apps can build on the renderer, toolkit, and platform
+              utilities directly.
+            </div>
+            <div class="arch-crates">
+              <code>meridian-vulkan</code>
+              <code>meridian-renderer</code>
+              <code>meridian-canvas</code>
+              <code>meridian-text</code>
+              <code>meridian-style</code>
+              <code>meridian-accent</code>
+              <code>meridian-motion</code>
+              <code>meridian-icons</code>
+              <code>meridian-toolkit</code>
+              <code>meridian-config</code>
+              <code>meridian-config-derive</code>
+              <code>meridian-loop</code>
+              <code>meridian-i18n</code>
+              <code>meridian-protocols</code>
+              <code>meridian-media</code>
+              <code>meridian-pipewire</code>
+              <code>meridian-network</code>
+              <code>meridian-desktop</code>
+              <code>meridian-files</code>
+              <code>meridian-drives</code>
+              <code>meridian-picture</code>
+              <code>meridian-picture-loader</code>
+              <code>meridian-device</code>
+              <code>meridian-dirs</code>
+              <code>meridian-time</code>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-title" data-i18n="arch.cr.2.t">Session programs (GPL-3.0-or-later)</div>
+            <div class="row-subtitle" data-i18n="arch.cr.2.d">
+              The compositor, shell, greeter, lock screen, system services, and
+              session daemons that compose the Meridian desktop.
+            </div>
+            <div class="arch-crates">
+              <code>meridian</code>
+              <code>meridian-shell</code>
+              <code>meridian-settings</code>
+              <code>meridian-dm</code>
+              <code>meridian-greeter</code>
+              <code>meridian-lock</code>
+              <code>meridian-polkit-agent</code>
+              <code>meridian-keyboard</code>
+              <code>meridian-keyring</code>
+              <code>meridian-daemon</code>
+              <code>meridian-portal</code>
+              <code>meridian-dmem</code>
+              <code>meridian-recorder</code>
+              <code>meridian-stream</code>
+            </div>
+          </div>
+        </div>
+        <p class="section-footnote" data-i18n-html="arch.cr.note">
+          Deeper references:
+          <a href="/docs/session.html">The session</a>,
+          <a href="/docs/performance.html">Performance</a>,
+          <a href="/docs/privacy-and-portals.html">Privacy and portals</a>,
+          <a href="/docs/keyring.html">Keyring</a>,
+          <a href="/docs/streaming.html">Streaming</a>, and
+          <a href="/docs/development.html">Development</a>.
+        </p>
+      </section>
+
+      <footer class="footer">
+        <p data-i18n-html="footer.license">
+          Desktop: GNU GPL v3 or later. Toolkit and library crates: MIT or Apache-2.0.
+          Font: <a href="/assets/fonts/Manrope-OFL.txt" target="_blank" rel="noopener noreferrer">Manrope (SIL OFL 1.1)</a>.
+        </p>
+        <p class="footer-links">
+          <a href="https://github.com/hexmoss-dev" target="_blank" rel="noopener noreferrer">Hexmoss</a>
+          <span aria-hidden="true">/</span>
+          <a href="https://github.com/hexmoss-dev/meridian/issues" target="_blank" rel="noopener noreferrer" data-i18n="footer.issues">Issues</a>
+          <span aria-hidden="true">/</span>
+          <a href="https://github.com/hexmoss-dev/meridian/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.security">Security</a>
+          <span aria-hidden="true">/</span>
+          <a href="https://github.com/hexmoss-dev/meridian/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.contributing">Contributing</a>
+        </p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
