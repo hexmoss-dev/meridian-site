@@ -64,7 +64,7 @@ EXPECTED_GALLERY = (
     "control-center",
     "overview",
     "tiling",
-    "calendar",
+    "notifications",
     "apps",
     "launcher",
 )
