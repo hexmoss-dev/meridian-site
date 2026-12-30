@@ -2,7 +2,7 @@
   navigation: auto;
 }
 
-/* Meridian 0.10.0 calibrated Oklab 25% surface tint on default teal (#0f8b8d) */
+/* Meridian 0.11.0 calibrated Oklab 25% surface tint on default teal (#0f8b8d) */
 :root {
   --ground: #f1f7f8;
   --surface: #fdffff;
