@@ -86,7 +86,7 @@
         <a class="nav-row sidebar-row-sub" href="#rendering" data-i18n="arch.sec.rendering">Rendering and pacing</a>
         <a class="nav-row sidebar-row-sub" href="#toolkit" data-i18n="arch.sec.toolkit">Toolkit and settings</a>
         <a class="nav-row sidebar-row-sub" href="#security" data-i18n="arch.sec.security">Security and sandboxing</a>
-        <a class="nav-row sidebar-row-sub" href="#resources" data-i18n="arch.sec.resources">Resources and streaming</a>
+        <a class="nav-row sidebar-row-sub" href="#resources" data-i18n="arch.sec.resources">Resources, connectivity, and streaming</a>
         <a class="nav-row sidebar-row-sub" href="#crates" data-i18n="arch.sec.crates">Crate layers</a>
       </nav>
     </div>
@@ -158,14 +158,16 @@
             <rect x="754" y="44" width="142" height="34" rx="7" fill="var(--surface)" stroke="var(--line)"/>
             <text x="825" y="65" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-keyboard</text>
 
-            <rect x="320" y="86" width="128" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-            <text x="384" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-keyring</text>
-            <rect x="458" y="86" width="122" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-            <text x="519" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-portal</text>
-            <rect x="590" y="86" width="154" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-            <text x="667" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-daemon</text>
-            <rect x="754" y="86" width="142" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-            <text x="825" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-stream</text>
+            <rect x="320" y="86" width="110" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="375" y="106" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">meridian-keyring</text>
+            <rect x="438" y="86" width="104" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="490" y="106" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">meridian-portal</text>
+            <rect x="550" y="86" width="110" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="605" y="106" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">meridian-daemon</text>
+            <rect x="668" y="86" width="112" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="724" y="106" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">meridian-connect</text>
+            <rect x="788" y="86" width="108" height="32" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="842" y="106" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">meridian-stream</text>
 
             <line x1="146" y1="130" x2="146" y2="162" stroke="var(--accent-text)" stroke-width="1.5" stroke-dasharray="3 3"/>
             <line x1="460" y1="130" x2="460" y2="162" stroke="var(--accent-text)" stroke-width="1.5" stroke-dasharray="3 3"/>
@@ -447,9 +449,9 @@
       </section>
 
       <section class="section" id="resources" aria-labelledby="resources-heading">
-        <h2 id="resources-heading" data-i18n="arch.sec.resources">Resources and streaming</h2>
-        <div class="feature-grid">
-          <div class="feature-cell">
+        <h2 id="resources-heading" data-i18n="arch.sec.resources">Resources, connectivity, and streaming</h2>
+        <div class="card-list">
+          <div class="row">
             <div class="row-title" data-i18n="arch.res.1.t">Focused-app CPU and VRAM priority</div>
             <div class="row-subtitle" data-i18n-html="arch.res.1.d">
               Runtime systemd weights place <code>session.slice</code> (500)
@@ -461,7 +463,18 @@
               <code>dmem</code> controller.
             </div>
           </div>
-          <div class="feature-cell">
+          <div class="row">
+            <div class="row-title" data-i18n="arch.res.3.t">Encrypted device sharing and clipboard sync</div>
+            <div class="row-subtitle" data-i18n-html="arch.res.3.d">
+              <code>meridian-connect</code> pairs Meridian devices with
+              six-digit SPAKE2 codes over Noise XX encrypted TCP
+              (<code>47992</code>) and mDNS discovery (<code>5353</code>) or
+              Tailscale, supporting encrypted file, folder, and link sharing,
+              loop-guarded clipboard sync, and the top-center Connectivity
+              Shelf.
+            </div>
+          </div>
+          <div class="row">
             <div class="row-title" data-i18n="arch.res.2.t">Low-latency session streaming</div>
             <div class="row-subtitle" data-i18n-html="arch.res.2.d">
               <code>meridian-stream</code> mirrors a session onto a paired
@@ -534,6 +547,7 @@
               <code>meridian-portal</code>
               <code>meridian-dmem</code>
               <code>meridian-recorder</code>
+              <code>meridian-connect</code>
               <code>meridian-stream</code>
             </div>
           </div>
@@ -544,6 +558,7 @@
           <a href="/docs/performance.html">Performance</a>,
           <a href="/docs/privacy-and-portals.html">Privacy and portals</a>,
           <a href="/docs/keyring.html">Keyring</a>,
+          <a href="/docs/connectivity.html">Connectivity</a>,
           <a href="/docs/streaming.html">Streaming</a>, and
           <a href="/docs/development.html">Development</a>.
         </p>
