@@ -76,7 +76,7 @@ EXPECTED_SETTINGS = (
     "dock",
     "multitasking",
     "behavior",
-    "streaming",
+    "connectivity",
     "privacy",
 )
 
