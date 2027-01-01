@@ -92,6 +92,8 @@
       <nav class="nav-group" aria-label="External links">
         <a class="nav-row sidebar-row-sub" href="https://github.com/hexmoss-dev/meridian" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a class="nav-row sidebar-row-sub" href="https://copr.fedorainfracloud.org/coprs/sachesi/meridian/" target="_blank" rel="noopener noreferrer">Fedora Copr</a>
+        <a class="nav-row sidebar-row-sub" href="https://build.opensuse.org/project/show/home:sachesi:meridian" target="_blank" rel="noopener noreferrer">openSUSE OBS</a>
+        <a class="nav-row sidebar-row-sub" href="https://aur.archlinux.org/pkgbase/meridian-desktop" target="_blank" rel="noopener noreferrer">Arch AUR</a>
         <a class="nav-row sidebar-row-sub" href="https://docs.rs/meridian-toolkit" target="_blank" rel="noopener noreferrer">docs.rs</a>
         <a class="nav-row sidebar-row-sub" href="https://crates.io/crates/meridian-toolkit" target="_blank" rel="noopener noreferrer">crates.io</a>
       </nav>
@@ -330,14 +332,28 @@
 sudo dnf install meridian</code></pre>
           </div>
           <div class="install-card">
+            <div class="row-title">openSUSE OBS</div>
+            <pre><code>sudo zypper addrepo https://download.opensuse.org/repositories/home:/sachesi:/meridian/openSUSE_Tumbleweed/home:sachesi:meridian.repo
+sudo zypper refresh
+sudo zypper install meridian</code></pre>
+          </div>
+          <div class="install-card">
+            <div class="row-title">Arch AUR</div>
+            <pre><code>git clone https://aur.archlinux.org/meridian-desktop.git
+cd meridian-desktop
+makepkg -si</code></pre>
+          </div>
+          <div class="install-card">
             <div class="row-title" data-i18n="home.install.source">From source</div>
             <pre><code>just build
 sudo just install</code></pre>
           </div>
         </div>
         <p class="section-footnote" data-i18n-html="home.install.note">
-          Build dependencies and display manager setup are in
-          <a href="/docs/installing.html">Installing</a>.
+          openSUSE Slowroll and <code>aarch64</code> targets, optional
+          <code>meridian-dm</code> and companion packages
+          (<code>meridian-*</code> on AUR), display manager setup, and build
+          dependencies are in <a href="/docs/installing.html">Installing</a>.
         </p>
       </section>
 
