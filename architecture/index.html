@@ -207,14 +207,14 @@
 
             <rect x="464" y="296" width="448" height="88" rx="10" fill="var(--ground)" stroke="var(--line)"/>
             <text x="480" y="319" font-size="11.5" font-weight="700" fill="var(--dim)" data-i18n="arch.svg.sys">SYSTEM SERVICES (root / socket-activated)</text>
-            <rect x="480" y="332" width="64" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-            <text x="512" y="354" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">mdm</text>
-            <rect x="554" y="332" width="110" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-            <text x="609" y="354" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-dmem</text>
-            <rect x="674" y="332" width="102" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-            <text x="725" y="354" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-ddc</text>
-            <rect x="786" y="332" width="112" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-            <text x="842" y="354" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">meridian-uinput</text>
+            <rect x="476" y="332" width="44" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="498" y="354" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">mdm</text>
+            <rect x="528" y="332" width="96" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="576" y="354" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">meridian-dmem</text>
+            <rect x="632" y="332" width="122" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="693" y="354" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">meridian-ddc-helper</text>
+            <rect x="762" y="332" width="138" height="36" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+            <text x="831" y="354" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">meridian-uinput-helper</text>
           </svg>
         </div>
 
@@ -482,8 +482,8 @@
               stream, <code>47991</code> pairing). It encodes with Vulkan Video
               H.265 or H.264 (V4L2 and openh264 fallbacks), blanks local
               monitors, syncs volume and brightness, and creates virtual
-              gamepads through the socket-activated <code>meridian-uinput</code>
-              helper.
+              gamepads through the socket-activated
+              <code>meridian-uinput-helper</code>.
             </div>
           </div>
         </div>
@@ -543,6 +543,7 @@
               <code>meridian-polkit-agent</code>
               <code>meridian-keyboard</code>
               <code>meridian-keyring</code>
+              <code>meridian-keyring-pam</code>
               <code>meridian-daemon</code>
               <code>meridian-portal</code>
               <code>meridian-dmem</code>
